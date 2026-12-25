@@ -1,0 +1,50 @@
+[
+  {
+    "id": "transit-ets",
+    "name": "Edmonton Transit Service buses and LRT",
+    "provider": "City of Edmonton (Edmonton Transit Service)",
+    "category": "transit",
+    "docs": "https://www.edmonton.ca/ets/general-transit-feed-specification",
+    "endpoint": "https://gtfs.edmonton.ca/TMGTFSRealTimeWebService/Vehicle/VehiclePositions.pb",
+    "dataType": "GTFS-realtime vehicle positions",
+    "coverage": "Edmonton, AB",
+    "auth": "none",
+    "pricing": "free",
+    "rateLimit": "not published; polled every 15 s",
+    "updateFrequency": "seconds",
+    "observedLatency": null,
+    "license": "Contains information licensed under the Open Data Agreement – City of Edmonton (https://www.edmonton.ca/transportation/Web-version2.1-OpenDataAgreement.pdf)",
+    "class": "live",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-24",
+      "result": "HTTP 200, protobuf vehicle positions and static GTFS zip verified"
+    },
+    "limitations": "Route ids are zero-padded in the raw feed.",
+    "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+  },
+  {
+    "id": "edmonton-traffic-disruptions",
+    "name": "City of Edmonton active traffic disruptions",
+    "provider": "City of Edmonton Open Data",
+    "category": "roads",
+    "docs": "https://data.edmonton.ca/d/k4tx-5k8p",
+    "endpoint": "https://data.edmonton.ca/resource/k4tx-5k8p.json",
+    "dataType": "Socrata JSON API (road closures, construction, detours)",
+    "coverage": "Edmonton, AB",
+    "auth": "none",
+    "pricing": "free",
+    "rateLimit": "Socrata unauthenticated pool; polled every 15 min",
+    "updateFrequency": "daily / as issued",
+    "observedLatency": null,
+    "license": "Contains information licensed under the Open Data Agreement – City of Edmonton",
+    "class": "near-real-time",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-24",
+      "result": "HTTP 200, active disruptions returned with point coordinates"
+    },
+    "limitations": "Filtered to Current, Emergency, and Revised statuses (capped at 300). No geometry lines, only representative point coordinates.",
+    "adapter": "cities/edmonton/adapters/roads/traffic-disruptions.ts"
+  }
+]

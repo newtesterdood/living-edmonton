@@ -1,0 +1,81 @@
+{
+  "v": 1,
+  "id": "edmonton",
+  "name": "Edmonton",
+  "title": "Living Edmonton",
+  "region": "Edmonton",
+  "description": "A miniature Edmonton that runs on the real city's data.",
+  "tz": "America/Edmonton",
+  "seasons": "north",
+  "units": "metric",
+  "center": { "lat": 53.5461, "lon": -113.4938 },
+  "bounds": { "south": 53.26, "west": -113.7659, "north": 53.708, "east": -113.2217 },
+  "air": { "lat": 53.31, "lon": -113.58, "nm": 40 },
+  "airport": {
+    "icao": "CYEG",
+    "iata": "YEG",
+    "name": "Edmonton International",
+    "lat": 53.3097,
+    "lon": -113.58,
+    "groundM": 723,
+    "geoidM": -21,
+    "runways": [
+      ["02", 53.308899, -113.596001, "20", 53.334202, -113.568001],
+      ["12", 53.3064, -113.595001, "30", 53.286701, -113.561996]
+    ]
+  },
+  "transit": [
+    {
+      "id": "ets",
+      "name": "Edmonton Transit Service",
+      "vehicles": "https://gtfs.edmonton.ca/TMGTFSRealTimeWebService/Vehicle/VehiclePositions.pb",
+      "gtfs": "https://gtfs.edmonton.ca/TMGTFSRealTimeWebService/GTFS/gtfs.zip"
+    }
+  ],
+  "view": {
+    "open": { "x": -200, "z": 600, "dist": 5200, "az": 20, "tilt": 30 },
+    "openPhone": { "x": -200, "z": 600, "dist": 6800, "az": 20, "tilt": 32 }
+  },
+  "places": [
+    [
+      "Downtown & River Valley",
+      { "x": -205, "z": 700, "dist": 4500, "az": 20, "tilt": 34 }
+    ],
+    [
+      "ICE District / Rogers Place",
+      { "x": -271, "z": -89, "dist": 1600, "az": 25, "tilt": 32 }
+    ],
+    [
+      "High Level Bridge & Legislature",
+      { "x": -950, "z": 1520, "dist": 2000, "az": 35, "tilt": 34 }
+    ],
+    [
+      "University of Alberta",
+      { "x": -2150, "z": 2549, "dist": 2600, "az": 15, "tilt": 36 }
+    ],
+    [
+      "YEG Airport",
+      { "x": -5702, "z": 26316, "dist": 6000, "az": 30, "tilt": 40 }
+    ],
+    [
+      "Whole city",
+      { "x": 0, "z": 6900, "dist": 58000, "az": 0, "tilt": 50 }
+    ]
+  ],
+  "labels": {
+    "water": [
+      ["North Saskatchewan River", 53, 1514, 18]
+    ]
+  },
+  "text": {
+    "searchHint": "Stantec Tower, Rogers Place, High Level Bridge, U of A, transit route",
+    "credits": [
+      "Contains information licensed under the Open Data Agreement – City of Edmonton (",
+      ["Edmonton Open Data Portal", "https://data.edmonton.ca/"],
+      ", ",
+      ["ETS GTFS", "https://www.edmonton.ca/ets/general-transit-feed-specification"],
+      ")."
+    ],
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  }
+}

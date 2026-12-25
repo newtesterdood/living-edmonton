@@ -1,0 +1,21 @@
+{
+  "osm": "https://download.geofabrik.de/north-america/canada/alberta/alberta-latest.osm.pbf",
+  "gtfs": [
+    "https://gtfs.edmonton.ca/TMGTFSRealTimeWebService/GTFS/gtfs.zip"
+  ],
+  "landmarks": [
+    ["\\bstantec tower\\b", "glass", 2],
+    ["\\bjw marriott\\b|\\blegends private residences\\b", "glass", 0],
+    ["\\brogers place\\b", "modern", 0],
+    ["\\balberta legislature\\b|\\blegislature building\\b", "stone", 1],
+    ["\\bhigh level bridge\\b", "structure", 0],
+    ["\\bwalterdale bridge\\b", "structure", 9],
+    ["\\bmuttart conservatory\\b", "glass", 0],
+    ["\\bart gallery of alberta\\b", "modern", 0],
+    ["\\bedmonton city hall\\b|\\bcity hall\\b", "modern", 0],
+    ["\\bcommonwealth stadium\\b", "concrete", 0],
+    ["\\bhotel macdonald\\b", "brick", 0],
+    ["\\broyal alberta museum\\b", "stone", 0],
+    ["\\btelus world of science\\b", "modern", 0]
+  ]
+}
