@@ -11,15 +11,21 @@ export const U = {
   uNoise: { value: null as THREE.Texture | null }, uHeight: { value: null as THREE.Texture | null }, uHeightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(0), uWave: f(0.4),
   uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uTrafficOn: f(1), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0),
-  uProjOn: f(0), uProjOnly: f(0), uProjAlpha: f(0.85), uProjMix: f(1), uProjTex: { value: null as THREE.Texture | null }, uProjTexPrev: { value: null as THREE.Texture | null }, uProjDepth: { value: null as THREE.Texture | null }, uProjMat: { value: new THREE.Matrix4() }, uProjPos: v3(0, 12, 0), uProjFar: f(900),
+  uProjOn: f(0), uProjOnly: f(0), uProjAlpha: f(0.88), uProjCount: f(0),
+  uProjTex0: { value: null as THREE.Texture | null }, uProjTex1: { value: null as THREE.Texture | null }, uProjTex2: { value: null as THREE.Texture | null }, uProjTex3: { value: null as THREE.Texture | null }, uProjTex4: { value: null as THREE.Texture | null },
+  uProjDepth0: { value: null as THREE.Texture | null }, uProjDepth1: { value: null as THREE.Texture | null }, uProjDepth2: { value: null as THREE.Texture | null }, uProjDepth3: { value: null as THREE.Texture | null }, uProjDepth4: { value: null as THREE.Texture | null },
+  uProjMat0: { value: new THREE.Matrix4() }, uProjMat1: { value: new THREE.Matrix4() }, uProjMat2: { value: new THREE.Matrix4() }, uProjMat3: { value: new THREE.Matrix4() }, uProjMat4: { value: new THREE.Matrix4() },
+  uProjPos0: v3(0, 12, 0), uProjPos1: v3(0, 12, 0), uProjPos2: v3(0, 12, 0), uProjPos3: v3(0, 12, 0), uProjPos4: v3(0, 12, 0),
+  uProjFar0: f(900), uProjFar1: f(900), uProjFar2: f(900), uProjFar3: f(900), uProjFar4: f(900),
+  uOrthoOn: f(0), uOrthoAlpha: f(0.9), uOrthoTex: { value: null as THREE.Texture | null }, uOrthoBox: { value: new THREE.Vector4(0, 0, 1, 1) },
 };
 
 export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
-uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir,uProjPos;
-uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uSnow,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uProjOn,uProjOnly,uProjAlpha,uProjMix,uProjFar;
-uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox;
-uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uProjTex,uProjTexPrev,uProjDepth; uniform mat4 uShadowMat,uProjMat;
+uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir,uProjPos0,uProjPos1,uProjPos2,uProjPos3,uProjPos4;
+uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uSnow,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uProjOn,uProjOnly,uProjAlpha,uProjCount,uProjFar0,uProjFar1,uProjFar2,uProjFar3,uProjFar4,uOrthoOn,uOrthoAlpha;
+uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox,uOrthoBox;
+uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uOrthoTex,uProjTex0,uProjTex1,uProjTex2,uProjTex3,uProjTex4,uProjDepth0,uProjDepth1,uProjDepth2,uProjDepth3,uProjDepth4; uniform mat4 uShadowMat,uProjMat0,uProjMat1,uProjMat2,uProjMat3,uProjMat4;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.
 bool farMasked(vec2 L,float mask){ vec2 c=floor((vec2(L.x,-L.y)+2000.)/1000.); if(c.x<0.||c.x>3.||c.y<0.||c.y>3.) return false; int b=int(c.y)*4+int(c.x); return ((int(mask+.5)>>b)&1)==1; }
 // the mirrored pass for water reflections keeps only what stands above the water
@@ -52,6 +58,7 @@ vec3 lit(vec3 alb, vec3 N, vec3 wp, float ao){
   return alb*(uSunCol*ndl*sh+(amb+moon)*ao+uFlash*vec3(1.6,1.7,2.1));
 }
 vec3 fog(vec3 c, vec3 wp, vec3 cam){
+  if(uProjOn>.5&&uProjOnly>.5) return c;
   float d=distance(wp,cam), k=1./(1.+uFocusDist/7000.); float x=max(0.,d-uFocusDist*.8);
   float f=1.-exp(-x*uFogDen*(.25+.75*k)); f=max(f,uHaze*(1.-exp(-d/uFocusDist*1.1))*(.35+.65*k)); f*=mix(1.,exp(-max(wp.y,0.)*.0016),.6);
   vec4 b=uHeightBox; float e=min(wp.x-b.x-700.,min(wp.z-b.y-1200.,b.y+b.w-1700.-wp.z)); e-=(noise(wp.xz*.00017)-.5)*2600.; f=max(f,1.-smoothstep(-200.,3000.,e)); float east=b.x+b.z-wp.x; f=max(f,1.-smoothstep(-30000.,3000.,east));
@@ -62,32 +69,46 @@ vec3 terrainN(vec2 xz,float k){
   float l=texture(uHeight,uv-vec2(e.x,0.)).r,r=texture(uHeight,uv+vec2(e.x,0.)).r,d=texture(uHeight,uv-vec2(0.,e.y)).r,t=texture(uHeight,uv+vec2(0.,e.y)).r;
   return normalize(vec3((l-r)*k,62.5,(d-t)*k));
 }
-float projSample(vec3 wp, vec3 N, out vec2 uv){
+float projSlot(vec3 wp, vec3 N, mat4 pMat, vec3 pPos, float pFar, sampler2D pDepth, out vec2 uv){
   uv=vec2(0.);
-  if(uProjOn<.5||uRefl>.5) return 0.;
-  vec4 clip=uProjMat*vec4(wp,1.);
+  vec4 clip=pMat*vec4(wp,1.);
   if(clip.w<=.5) return 0.;
   vec3 ndc=clip.xyz/clip.w;
   if(ndc.x<-1.||ndc.x>1.||ndc.y<-1.||ndc.y>1.||ndc.z<-1.||ndc.z>1.) return 0.;
   uv=ndc.xy*.5+.5;
   float edge=smoothstep(0.,.07,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
-  vec3 toC=uProjPos-wp; float dist=length(toC);
+  vec3 toC=pPos-wp; float dist=length(toC);
   float face=smoothstep(-.02,.18,dot(N,toC/max(dist,.001)));
-  float df=1.-smoothstep(uProjFar*.68,uProjFar,dist);
-  float zRef=texture(uProjDepth,uv).r;
+  float df=1.-smoothstep(pFar*.68,pFar,dist);
+  float zRef=texture(pDepth,uv).r;
   float zCur=ndc.z*.5+.5;
   float occ=step(zCur-.0045,zRef);
   return edge*face*df*occ;
 }
-#define PROJONLY(wp, N) if(uProjOn>.5&&uProjOnly>.5&&uRefl<.5){ vec2 _puv; if(projSample(wp,N,_puv)<=.002) discard; }
+#define PROJONLY(wp, N)
+vec3 orthoDrape(vec3 c, vec3 wp, vec3 N, float upMask){
+  if(uOrthoOn<.5||uRefl>.5||upMask<=.01) return c;
+  vec2 uv=(wp.xz-uOrthoBox.xy)/uOrthoBox.zw;
+  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return c;
+  uv.y=1.-uv.y;
+  vec3 o=texture(uOrthoTex,uv).rgb;
+  return mix(c,o,uOrthoAlpha*upMask);
+}
 vec3 projOverlay(vec3 c, vec3 wp, vec3 N){
   if(uProjOn<.5||uRefl>.5) return c;
-  vec2 uv; float m=projSample(wp,N,uv);
-  if(m<=.002) return c;
-  vec3 p=mix(texture(uProjTexPrev,uv).rgb,texture(uProjTex,uv).rgb,uProjMix);
-  if(uProjOnly>.5) return p*1.15;
-  if(uProjAlpha<=.001) return c;
-  return mix(c,p*1.15,m*uProjAlpha);
+  vec3 acc=vec3(0.); float wSum=0.; float mMax=0.; vec2 uv;
+  if(uProjCount>.5){ float w=projSlot(wp,N,uProjMat0,uProjPos0,uProjFar0,uProjDepth0,uv); if(w>.002){ acc+=texture(uProjTex0,uv).rgb*w; wSum+=w; mMax=max(mMax,w); } }
+  if(uProjCount>1.5){ float w=projSlot(wp,N,uProjMat1,uProjPos1,uProjFar1,uProjDepth1,uv); if(w>.002){ acc+=texture(uProjTex1,uv).rgb*w; wSum+=w; mMax=max(mMax,w); } }
+  if(uProjCount>2.5){ float w=projSlot(wp,N,uProjMat2,uProjPos2,uProjFar2,uProjDepth2,uv); if(w>.002){ acc+=texture(uProjTex2,uv).rgb*w; wSum+=w; mMax=max(mMax,w); } }
+  if(uProjCount>3.5){ float w=projSlot(wp,N,uProjMat3,uProjPos3,uProjFar3,uProjDepth3,uv); if(w>.002){ acc+=texture(uProjTex3,uv).rgb*w; wSum+=w; mMax=max(mMax,w); } }
+  if(uProjCount>4.5){ float w=projSlot(wp,N,uProjMat4,uProjPos4,uProjFar4,uProjDepth4,uv); if(w>.002){ acc+=texture(uProjTex4,uv).rgb*w; wSum+=w; mMax=max(mMax,w); } }
+  float lum=dot(c,vec3(.299,.587,.114));
+  vec3 ghost=vec3(.028,.033,.042)+vec3(lum)*vec3(.13,.15,.18);
+  vec3 base=uProjOnly>.5?ghost:c;
+  if(wSum<=.002) return base;
+  vec3 p=(acc/wSum)*1.18;
+  float k=uProjOnly>.5?smoothstep(0.,.18,mMax):mMax*uProjAlpha;
+  return mix(base,p,clamp(k,0.,1.));
 }
 `;
 export const COMMON_VERT = /* glsl */ `precision highp float; uniform float uTime,uTide;`;

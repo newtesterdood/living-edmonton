@@ -84,6 +84,7 @@ void main(){
   }
   c+=emit;
   if(uXray>.01){ float g=max(0.,1.-abs(fract(vW.x/200.)-.5)*200./max(px*1.2,.6))*0.; c=mix(c,c*.32+vec3(.012,.018,.026),uXray); }
+  c=orthoDrape(c,vW,N,1.);
   c=projOverlay(c,vW,N);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);
 }`;

@@ -77,6 +77,7 @@ void main(){
   ${'' /* aviation beacons on the tallest roofs */}
   if(H>120.&&vH>H-3.5&&up<.5) c+=vec3(1.,.05,.02)*uLamps*.22*(.35+.65*smoothstep(-.2,.8,sin(uTime*1.6+r*20.)));
   if(uXray>.01){ c=mix(c,c*.28+vec3(.012,.018,.026),uXray); }
+  c=orthoDrape(c,vW,N,smoothstep(.55,.85,up));
   c=projOverlay(c,vW,N);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);
 }`;
